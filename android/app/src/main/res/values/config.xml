@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes Site</string>
+    <!-- CHANGE THIS to your live website address. Start with https:// and do not end with a slash. -->
+    <string name="site_url">https://notessite.vercel.app</string>
+</resources>

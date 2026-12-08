@@ -1,6 +1,6 @@
 # Notes Site
 
-A private, members-only website for sharing notes (text, PDF, Word, Excel, PowerPoint and images) with an approved audience. Access is controlled per person, per note and per subject. Content is shown as pictures drawn in the browser with a traceable watermark, and each person can be signed in on only one device at a time.
+A private, members-only website (with an optional Android app, in the `android/` folder of this same repository) for sharing notes (text, PDF, Word, Excel, PowerPoint and images) with an approved audience. Access is controlled per person, per note and per subject. Content is shown as pictures drawn in the browser with a traceable watermark, and each person can be signed in on only one device at a time.
 
 Built with **Next.js 14**, **Supabase** (Postgres, Google login, realtime, private storage) and **Vercel**. It runs on free tiers.
 
@@ -23,6 +23,8 @@ Built with **Next.js 14**, **Supabase** (Postgres, Google login, realtime, priva
 11. [Customisation](#customisation)
 12. [Known limitations](#known-limitations)
 13. [Troubleshooting](#troubleshooting)
+14. [Android app](#android-app)
+15. [Screenshots](#screenshots)
 
 ---
 
@@ -35,7 +37,8 @@ Built with **Next.js 14**, **Supabase** (Postgres, Google login, realtime, priva
 - Roles: **owner** (first account), **admin** and **student**. Only the owner can create or remove admins. Admins manage students and content but cannot touch the owner or other admins.
 
 **Notes**
-- Text notes, edited in the admin panel.
+- **One-step upload:** on `/admin/notes`, drop one or many files, pick a subject and press one button. Each file becomes its own note (title taken from the file name), or tick "Put all files in one note".
+- Text notes, edited in the admin panel (under "Or write a text note instead").
 - File notes: upload **PDF, Word (.docx), images (PNG, JPG, WEBP, GIF, BMP), Excel (.xlsx, .xls) and PowerPoint (.pptx)**. Files are converted to page pictures in the admin's browser. The original file is never uploaded or stored.
 - Several files per note, and subjects to group notes into folders (with automatic or custom emoji).
 - Note thumbnails: a custom picture, or automatically the first page of the first file.
@@ -129,7 +132,7 @@ The conversion libraries are loaded from cdnjs only on the admin upload screen. 
 | `/kicked` | System | Signs out this device only and redirects home with a message. |
 | `/privacy` | Everyone | Privacy policy (needed for Google's OAuth consent screen). |
 | `/admin` | Admins | Users: approve, reject, remove, restore. Owner can make or remove admins. |
-| `/admin/notes` | Admins | Create and list notes. |
+| `/admin/notes` | Admins | Add notes by dropping files (one-step upload), write text notes, list notes. |
 | `/admin/notes/[id]` | Admins | Edit title, subject, text and thumbnail; add or remove files; per-note access; delete. |
 | `/admin/access` | Admins | Bulk access grid. |
 | `/admin/subjects` | Admins | Add subjects; bulk subject access. |
@@ -150,9 +153,12 @@ notes-site/
 ├── middleware.js               Refreshes the Supabase session on every request
 ├── SQL_database_queries/       Numbered SQL files; run in order (see Setup)
 ├── logos/                      Logo SVG variants
+├── android/                    Android app (WebView shell with black screen on screenshots)
+├── .github/workflows/build-apk.yml   Builds the APK from the android/ folder
 ├── lib/
 │   ├── auth.js                 requireApproved(), requireAdmin()
 │   ├── convertFiles.js         Image, Excel and PowerPoint to page pictures (browser)
+│   ├── uploadNoteFiles.js      PDF/Word conversion and upload of files into a note (shared)
 │   ├── emoji.js                Automatic emoji for subject and note names
 │   ├── storage.js              Deletes stored page pictures
 │   ├── time.js                 "Updated 3 days ago" helpers
@@ -177,7 +183,8 @@ notes-site/
         ├── NoteViewer.js               Fetches a note, live updates, reading-time tracking
         ├── NoteCanvas.js               Draws text notes as pictures with watermark
         ├── PagesViewer.js              Draws file pages as pictures with watermark
-        ├── NoteFileUploader.js         Converts files to pictures and uploads them
+        ├── QuickUpload.js              One-step "Add notes" box on /admin/notes
+        ├── NoteFileUploader.js         "Add files" box on the note page
         ├── NoteThumbnail.js            Custom note thumbnail upload
         ├── SessionGuard.js             One-device check, live approval check, site-time tracking
         ├── RealtimeRefresh.js          Live refresh helper
@@ -256,11 +263,12 @@ notes-site/
 | Screenshots | Not preventable on the web | None |
 | Account sharing | One-device lock, IP and login monitoring | Detection, not prevention |
 
-**Secrets and a public repository**
+**Secrets and the repository**
 - The app uses only the **public** Supabase URL and anon key. These are designed to be exposed to browsers; the database rules are what protect your data.
 - The Supabase **service-role key is never used** and must never be committed or put in an environment variable of this app.
 - `RESEND_API_KEY` and `ADMIN_EMAIL` are server-side environment variables. Never commit them. Add `.env*` to your `.gitignore`.
-- Because the repository is public, anyone can read the code. Security rests on Row Level Security, not on the code being hidden.
+- Security rests on Row Level Security, not on the code being hidden.
+- **This repository contains the Android signing key (`android/release.keystore`), so keep it Private.** Vercel's free plan deploys private GitHub repositories without any change.
 
 ---
 
@@ -404,6 +412,44 @@ Create a Resend account with the owner's email, create an API key, and add the t
 | Everything locked, "project paused" | The Supabase free project paused after inactivity; restore it in the Supabase dashboard |
 | Signing out one device signs out all of them | Supabase's default sign-out scope is global. This project always uses `signOut({ scope: "local" })`; keep it that way |
 | Build warning about `viewport` | Harmless Next.js warning; it does not affect behaviour |
+
+---
+
+## Android app
+
+The `android/` folder is a thin Android shell around the live website. It opens your site in a window where screenshots, screen recording and the recent-apps preview show black (Android `FLAG_SECURE`). Google sign-in opens in the phone's browser and returns to the app through `/auth/app-return`.
+
+**Set it up (once)**
+1. Open `android/app/src/main/res/values/config.xml` on GitHub, click the pencil, set `site_url` to your live website address (starts with `https://`, no slash at the end), then **Commit changes**.
+2. Make sure this repository is **Private** (Settings, scroll to Danger Zone, Change visibility).
+3. Go to the **Actions** tab, choose **Build APK**, click **Run workflow**.
+4. When the run turns green, open it and download **notes-site-app** under Artifacts. Unzip it; the `.apk` inside is the app.
+5. Send the `.apk` to the phone and install it (allow "install unknown apps" when asked).
+
+**Updating the app:** the app only shows your website, so website changes appear automatically. Rebuild the APK only if you change something inside `android/`.
+
+Vercel ignores the `android/` folder; GitHub Actions ignores the website.
+
+---
+
+## Screenshots
+
+Add your screenshots to a `docs/screenshots/` folder and they will show here.
+
+| Screen | File to add |
+|---|---|
+| Sign-in page | `docs/screenshots/01-sign-in.png` |
+| "No access" page | `docs/screenshots/02-no-access.png` |
+| Student dashboard (subject folders) | `docs/screenshots/03-student-dashboard.png` |
+| Note viewer with watermark | `docs/screenshots/04-note-viewer.png` |
+| Admin: People | `docs/screenshots/05-admin-people.png` |
+| Admin: Add notes (drop files) | `docs/screenshots/06-admin-add-notes.png` |
+| Admin: Monitor | `docs/screenshots/07-admin-monitor.png` |
+| Android app | `docs/screenshots/08-android-app.png` |
+
+![Sign-in page](docs/screenshots/01-sign-in.png)
+![Note viewer with watermark](docs/screenshots/04-note-viewer.png)
+![Admin: Add notes](docs/screenshots/06-admin-add-notes.png)
 
 ---
 

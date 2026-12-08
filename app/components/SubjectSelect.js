@@ -19,7 +19,7 @@ const NEW_VALUE = "__new__";
 
 // The subject dropdown of the "New note" form, with an "Add new subject" choice
 // that creates the subject on the spot and selects it.
-export default function SubjectSelect({ subjects: initial }) {
+export default function SubjectSelect({ subjects: initial, onValueChange }) {
   const [subjects, setSubjects] = useState(initial || []);
   const [value, setValue] = useState("");
   const [adding, setAdding] = useState(false);
@@ -37,6 +37,7 @@ export default function SubjectSelect({ subjects: initial }) {
     }
     setAdding(false);
     setValue(v);
+    if (onValueChange) onValueChange(v);
   }
 
   async function addSubject() {
@@ -62,6 +63,7 @@ export default function SubjectSelect({ subjects: initial }) {
               )
         );
         setValue(subject.id);
+        if (onValueChange) onValueChange(subject.id);
         setName("");
         setAdding(false);
         setMessage(

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TopBar from "@/app/components/TopBar";
 import SubjectSelect from "@/app/components/SubjectSelect";
+import QuickUpload from "@/app/components/QuickUpload";
 import { requireAdmin } from "@/lib/auth";
 import { createNote } from "./actions";
 
@@ -45,53 +46,59 @@ export default async function AdminNotesPage({ searchParams }) {
         </p>
       ) : null}
 
-      <form
-        action={createNote}
-        style={{
-          background: "#f2f2f2",
-          borderRadius: "16px",
-          padding: "16px",
-          margin: "20px 0",
-          boxShadow: "none",
-        }}
-      >
-        <label style={{ fontWeight: 600 }}>New note title</label>
-        <input
-          name="title"
-          type="text"
-          placeholder="e.g. Chapter 1 - Introduction"
+      <QuickUpload subjects={subjects || []} />
+
+      <details style={{ margin: "0 0 20px" }}>
+        <summary style={{ cursor: "pointer", color: "#666666" }}>
+          Or write a text note instead
+        </summary>
+        <form
+          action={createNote}
           style={{
-            display: "block",
-            width: "100%",
-            boxSizing: "border-box",
-            padding: "10px",
-            fontSize: "16px",
-            margin: "8px 0 12px",
-            border: "1px solid transparent",
-  background: "#f2f2f2",
-            borderRadius: "12px",
-          }}
-        />
-        <SubjectSelect subjects={subjects || []} />
-        <button
-          type="submit"
-          style={{
-            background: "#0c0407",
-            color: "#ffffff",
-            border: "none",
-            borderRadius: "99px",
-            padding: "10px 18px",
-            fontSize: "15px",
-            cursor: "pointer",
-  fontWeight: 600,
+            background: "#f2f2f2",
+            borderRadius: "16px",
+            padding: "16px",
+            marginTop: "10px",
           }}
         >
-          Create note
-        </button>
-      </form>
+          <label style={{ fontWeight: 600 }}>New note title</label>
+          <input
+            name="title"
+            type="text"
+            placeholder="e.g. Chapter 1 - Introduction"
+            style={{
+              display: "block",
+              width: "100%",
+              boxSizing: "border-box",
+              padding: "10px",
+              fontSize: "16px",
+              margin: "8px 0 12px",
+              border: "1px solid transparent",
+              background: "#ffffff",
+              borderRadius: "12px",
+            }}
+          />
+          <SubjectSelect subjects={subjects || []} />
+          <button
+            type="submit"
+            style={{
+              background: "#0c0407",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: "99px",
+              padding: "10px 18px",
+              fontSize: "15px",
+              cursor: "pointer",
+              fontWeight: 600,
+            }}
+          >
+            Create text note
+          </button>
+        </form>
+      </details>
 
       {(notes || []).length === 0 ? (
-        <p style={{ color: "#666666" }}>No notes yet. Create your first one above.</p>
+        <p style={{ color: "#666666" }}>No notes yet. Add your first one above.</p>
       ) : null}
 
       {groups.map((g) => (
